@@ -1,26 +1,40 @@
-# Digital logic ALU
+# 4-bit arithmetic logic unit
 
-We built an arithmetic logic unit on a digital trainer using full adders, logic gates and multiplexers. Switches select the operation, and the multiplexers route the selected result to the output.
+We built a 4-bit ALU on a digital trainer using adder ICs, XOR gates and 2:1 multiplexers. Eight input switches set two four-bit operands. One shared mode switch selects which bank of results reaches the four output lines.
 
-![The wired digital logic trainer with seven-segment displays](docs/images/alu.jpg)
+![Digital logic trainer with the wired ALU and seven-segment displays](docs/images/alu.jpg)
 
-## How the circuit works
+## Follow the signal
 
-```mermaid
-flowchart LR
-    A[Operand A] --> ADD[Full adders]
-    B[Operand B] --> XOR[XOR gates]
-    XOR --> ADD
-    A --> LOG[AND, OR, NOT]
-    B --> LOG
-    ADD --> MUX[Multiplexers]
-    LOG --> MUX
-    SW[Switches] --> MUX
-    SW --> XOR
-    MUX --> OUT[Selected result]
-```
+![Two four-bit inputs feed arithmetic and logic paths. A shared switch selects the output through four 2:1 multiplexers.](docs/architecture.svg)
 
-The arithmetic path reuses the adder for subtraction. XOR gates pass B unchanged for addition and invert it for subtraction. In two’s complement arithmetic, adding one to the inverted operand gives the negative of B. The logic path computes bitwise results independently of the adder.
+The arithmetic and logic paths evaluate the same inputs in parallel. Each output bit has a 2:1 selector. All four selectors share the mode switch, so the output changes as one word. The mode switch selects a path. The operation within that path is a separate choice.
+
+## Try the same switch settings
+
+Set A to `1001` and B to `0011`, reading the most significant bit first. Keep the eight inputs fixed and compare the outputs.
+
+![Nine plus three yields twelve, nine minus three yields six, AND yields one and OR yields eleven.](docs/examples.svg)
+
+## Subtraction with the same adder
+
+Each bit of B passes through XOR with the subtraction control. With SUB low, B passes through unchanged and the first carry input is zero. With SUB high, the gates invert B and the first carry input supplies the extra one for two’s complement.
+
+![Four adder stages computing 1001 plus 1100 plus one. The low four output bits are 0110.](docs/subtract.svg)
+
+Read the example from right to left. At bit 0, 1 + 0 + 1 produces a zero and carries one into bit 1. At bit 3, the final carry falls outside the four-bit result. The output is `0110` (6).
+
+## Bench test vectors
+
+| A | B | Operation | Four-bit output | What it checks |
+| --- | --- | --- | --- | --- |
+| 1111 | 0001 | ADD | 0000 | Carry propagates across all four bits |
+| 0000 | 0001 | SUB | 1111 | Negative one in two’s complement |
+| 0101 | 0101 | SUB | 0000 | Equal operands |
+| 1010 | 0101 | AND | 0000 | No shared set bits |
+| 1010 | 0101 | OR | 1111 | Every position has one set bit |
+
+These are expected outputs. The diagrams reconstruct the logic from the project description. The carry chain illustrates the arithmetic without specifying the internal design of the adder ICs. Exact part numbers, switch polarities and pin-level wiring are not recorded.
 
 ## Truth-table checks
 
@@ -44,4 +58,4 @@ We tested the circuit against truth tables. The tables below give expected value
 | 1 | 1 | 0 | 0 | 1 |
 | 1 | 1 | 1 | 1 | 1 |
 
-This was a team hardware project completed in November 2025. The diagram shows functional blocks. It does not specify the IC pinout or bus width.
+Team hardware project · November 2025
