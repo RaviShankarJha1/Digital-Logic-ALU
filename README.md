@@ -1,5 +1,7 @@
 # 4-bit arithmetic logic unit
 
+**[Launch live demo ↗](https://ravishankarjha1.github.io/Digital-Logic-ALU/)** — Flip eight switches and trace each bit through the adder, logic gates and output multiplexers.
+
 We built a 4-bit ALU on a digital trainer using adder ICs, XOR gates and 2:1 multiplexers. Eight input switches set two four-bit operands. One shared mode switch selects which bank of results reaches the four output lines.
 
 ![Digital logic trainer with the wired ALU and seven-segment displays](docs/images/alu.jpg)
